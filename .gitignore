@@ -13,3 +13,6 @@ Thumbs.db
 # Variables d'environnement et logs
 .env
 *.log
+
+# Livre PDF personnel (conservé en local uniquement)
+Livre_Complet_Gestion_Hopital_Debutant_a_Pro.pdf
