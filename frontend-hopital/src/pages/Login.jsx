@@ -32,32 +32,35 @@ async function handelsubmit(e){
 }
 
 return(
-    <div>
+    <div className="login-card">
         <h2>Connexion</h2>
-        <form onSubmit={handelsubmit}>
-           {erreur && <p style={{ color: 'red' }}>{erreur}</p>}
+        <p className="login-subtitle">Accédez à votre espace médical sécurisé</p>
+        <form onSubmit={handelsubmit} className="login-form">
+           {erreur && <p className="msg-err">{erreur}</p>}
 {utilisateurConnecte && (
-  <p style={{ color: 'green' }}>
+  <p className="msg-ok">
     Connecté : {utilisateurConnecte.nomUtilisateur} ({utilisateurConnecte.role})
   </p>
 )}
-            <div>
-                <label>Nom d'utilisateur:</label>
+            <div className="form-group">
+                <label>Nom d'utilisateur</label>
                 <input
                     type="text"
+                    placeholder="Ex. admin, med, secretaire"
                     value={nomUtilisateur}
                     onChange={(e) => setnomUtilisateur(e.target.value)}
                 />
             </div>
-            <div>
-                <label>Mot de passe:</label>
+            <div className="form-group">
+                <label>Mot de passe</label>
                 <input
                     type="password"
+                    placeholder="••••••••"
                     value={motPasse}
                     onChange={(e) => setmotPasse(e.target.value)}
                 />
             </div>
-            <button type="submit">Se connecter</button>
+            <button type="submit" className="btn-full">Se connecter</button>
         </form>
     </div>
 )
