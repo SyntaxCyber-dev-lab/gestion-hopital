@@ -1,0 +1,15 @@
+# Dépendances Node.js
+node_modules/
+
+# Builds de production
+dist/
+build/
+
+# Fichiers temporaires Office / système
+~$*
+.DS_Store
+Thumbs.db
+
+# Variables d'environnement et logs
+.env
+*.log
