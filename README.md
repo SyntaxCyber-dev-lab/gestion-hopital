@@ -8,6 +8,7 @@ Application complète de gestion hospitalière permettant de gérer les **Utilis
 - `api-gestion-hopital/api-gestion-hopital/` — Backend API REST en Node.js, Express et MySQL (`http://localhost:3000/api`).
 - `frontend-hopital/` — Frontend en React.js (Vite + React Router) (`http://localhost:5173`).
 - `Guide_Utilisation_API_Gestion_Hopital.docx` — Documentation complète des routes de l'API.
+- `Aide_Memoire_Commandes_Essentielles_Projet_Hopital.pdf` — Aide-mémoire pratique (6 pages) de toutes les commandes MySQL, API, React/Vite, Git et dépannage.
 - `CHANGEMENTS.md` — Liste des améliorations apportées et de ce qui a été vérifié.
 - `videos_formation/` — Série de 5 vidéos explicatives HD avec audio :
   1. `01_Introduction_et_Programme.mp4` — Accueil & annonce du programme
