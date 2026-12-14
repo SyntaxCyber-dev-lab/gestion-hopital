@@ -1,5 +1,6 @@
 import {useState} from 'react'
 import {useNavigate} from 'react-router-dom'
+import { API_BASE, appelerApi } from '../config'
 
 function Login({onLogin}){
 const [nomUtilisateur, setnomUtilisateur] = useState('');
@@ -8,9 +9,9 @@ const [erreur, seterreur] = useState('');
 const [utilisateurConnecte, setutilisateurConnecte] = useState(null);
 const navigate = useNavigate();
 
-async function handelsubmit(e){
+async function handleSubmit(e){
     e.preventDefault()
-    const res = await fetch('http://localhost:3000/api/utilisateurs/login', {
+    const res = await appelerApi(`${API_BASE}/utilisateurs/login`, {
     method: 'POST',
     headers: {
         'Content-Type': 'application/json'
@@ -18,7 +19,7 @@ async function handelsubmit(e){
     body: JSON.stringify({ nomUtilisateur, motPasse })
 })
 
-    const data = await res.json()
+    const data = res.data
 
     if (!res.ok){
         seterreur(data.error)
@@ -35,7 +36,7 @@ return(
     <div className="login-card">
         <h2>Connexion</h2>
         <p className="login-subtitle">Accédez à votre espace médical sécurisé</p>
-        <form onSubmit={handelsubmit} className="login-form">
+        <form onSubmit={handleSubmit} className="login-form">
            {erreur && <p className="msg-err">{erreur}</p>}
 {utilisateurConnecte && (
   <p className="msg-ok">

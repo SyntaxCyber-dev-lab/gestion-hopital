@@ -14,5 +14,6 @@ Thumbs.db
 .env
 *.log
 
-# Livre PDF personnel (conservé en local uniquement)
+# Documents PDF personnels (conservés en local uniquement)
 Livre_Complet_Gestion_Hopital_Debutant_a_Pro.pdf
+Aide_Memoire_Commandes_Essentielles_Projet_Hopital.pdf

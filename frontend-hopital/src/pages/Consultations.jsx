@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 
-const API_URL = 'http://localhost:3000/api/consultations'
-const formatDate = (d) => (d ? String(d).slice(0, 10) : '')
+import { API_BASE, appelerApi, dateDuJour, formatDate } from '../config'
+
+const API_URL = `${API_BASE}/consultations`
 
 function Consultations({ utilisateur }) {
   // Lit le paramètre ?patient=... envoyé depuis la page Patients
@@ -28,25 +29,31 @@ function Consultations({ utilisateur }) {
 
   // Charge la liste des patients 1 seule fois pour le <select>
   useEffect(() => {
-    fetch('http://localhost:3000/api/patients')
-      .then((res) => res.json())
-      .then((data) => setPatients(Array.isArray(data) ? data : []))
+    appelerApi(`${API_BASE}/patients`).then((res) =>
+      setPatients(Array.isArray(res.data) ? res.data : [])
+    )
   }, [])
 
-  async function chargerConsultations() {
+  // Augmenter ce compteur relance le chargement de la liste
+  const [rafraichir, setRafraichir] = useState(0)
+  const chargerConsultations = () => setRafraichir((n) => n + 1)
+
+  useEffect(() => {
+    let actif = true // évite de mettre à jour une page déjà quittée
     const params = new URLSearchParams()
     if (filtrePatient) params.append('Id_Patient', filtrePatient)
     if (filtreDate) params.append('Date_Consultation', filtreDate)
 
     const url = params.toString() ? `${API_URL}?${params}` : API_URL
-    const res = await fetch(url)
-    const data = await res.json()
-    setConsultations(Array.isArray(data) ? data : [])
-  }
-
-  useEffect(() => {
-    chargerConsultations()
-  }, [filtrePatient, filtreDate])
+    appelerApi(url).then((res) => {
+      if (!actif) return
+      setConsultations(Array.isArray(res.data) ? res.data : [])
+      if (!res.ok) setErreur(res.data.error || 'Erreur de chargement')
+    })
+    return () => {
+      actif = false
+    }
+  }, [filtrePatient, filtreDate, rafraichir])
 
   function reinitialiserForm() {
     setIdEnEdition(null)
@@ -84,18 +91,18 @@ function Consultations({ utilisateur }) {
       Poids: Poids !== '' ? Number(Poids) : null,
       Taille_cm: Taille_cm !== '' ? Number(Taille_cm) : null,
       Diagnostique,
-      Date_Consultation: Date_Consultation || new Date().toISOString().slice(0, 10)
+      Date_Consultation: Date_Consultation || dateDuJour()
     }
 
     const url = idEnEdition ? `${API_URL}/${idEnEdition}` : API_URL
     const method = idEnEdition ? 'PUT' : 'POST'
 
-    const res = await fetch(url, {
+    const res = await appelerApi(url, {
       method,
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)
     })
-    const data = await res.json()
+    const data = res.data
 
     if (!res.ok) {
       setErreur(data.error || 'Erreur lors de la sauvegarde')
@@ -112,12 +119,14 @@ function Consultations({ utilisateur }) {
     setMessage('')
     setErreur('')
 
-    const res = await fetch(`${API_URL}/${no}`, { method: 'DELETE' })
-    const data = await res.json()
+    const res = await appelerApi(`${API_URL}/${no}`, { method: 'DELETE' })
+    const data = res.data
 
     if (!res.ok) {
       setErreur(
-        'Impossible de supprimer : cette consultation possède des prescriptions liées.'
+        res.status === 409
+          ? 'Impossible de supprimer : cette consultation possède des prescriptions liées.'
+          : res.data.error || 'Erreur lors de la suppression'
       )
       return
     }

@@ -1,7 +1,9 @@
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 
-const API_URL = 'http://localhost:3000/api/utilisateurs'
+import { API_BASE, appelerApi } from '../config'
+
+const API_URL = `${API_BASE}/utilisateurs`
 
 function Utilisateurs() {
   const [utilisateurs, setUtilisateurs] = useState([])
@@ -15,16 +17,22 @@ function Utilisateurs() {
   const [message, setMessage] = useState('')
   const [erreur, setErreur] = useState('')
 
-  async function chargerUtilisateurs() {
-    const url = filtreRole ? `${API_URL}?role=${encodeURIComponent(filtreRole)}` : API_URL
-    const res = await fetch(url)
-    const data = await res.json()
-    setUtilisateurs(Array.isArray(data) ? data : [])
-  }
+  // Augmenter ce compteur relance le chargement de la liste
+  const [rafraichir, setRafraichir] = useState(0)
+  const chargerUtilisateurs = () => setRafraichir((n) => n + 1)
 
   useEffect(() => {
-    chargerUtilisateurs()
-  }, [filtreRole])
+    let actif = true // évite de mettre à jour une page déjà quittée
+    const url = filtreRole ? `${API_URL}?role=${encodeURIComponent(filtreRole)}` : API_URL
+    appelerApi(url).then((res) => {
+      if (!actif) return
+      setUtilisateurs(Array.isArray(res.data) ? res.data : [])
+      if (!res.ok) setErreur(res.data.error || 'Erreur de chargement')
+    })
+    return () => {
+      actif = false
+    }
+  }, [filtreRole, rafraichir])
 
   function reinitialiserForm() {
     setIdEnEdition(null)
@@ -53,12 +61,12 @@ function Utilisateurs() {
     const url = idEnEdition ? `${API_URL}/${idEnEdition}` : API_URL
     const method = idEnEdition ? 'PUT' : 'POST'
 
-    const res = await fetch(url, {
+    const res = await appelerApi(url, {
       method,
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)
     })
-    const data = await res.json()
+    const data = res.data
 
     if (!res.ok) {
       setErreur(data.error || 'Erreur lors de la sauvegarde')
@@ -75,8 +83,8 @@ function Utilisateurs() {
     setMessage('')
     setErreur('')
 
-    const res = await fetch(`${API_URL}/${id}`, { method: 'DELETE' })
-    const data = await res.json()
+    const res = await appelerApi(`${API_URL}/${id}`, { method: 'DELETE' })
+    const data = res.data
 
     if (!res.ok) {
       setErreur(data.error || 'Erreur lors de la suppression')
