@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 
-const API_URL = 'http://localhost:3000/api/patients'
-const formatDate = (d) => (d ? String(d).slice(0, 10) : '')
+import { API_BASE, appelerApi, dateDuJour, formatDate } from '../config'
+
+const API_URL = `${API_BASE}/patients`
 
 function Patients({ utilisateur }) {
   const peutModifier =
@@ -23,17 +24,23 @@ function Patients({ utilisateur }) {
   const [message, setMessage] = useState('')
   const [erreur, setErreur] = useState('')
 
-  async function chargerPatients() {
-    const url = filtreSexe ? `${API_URL}?Sexe=${encodeURIComponent(filtreSexe)}` : API_URL
-    const res = await fetch(url)
-    const data = await res.json()
-    setPatients(Array.isArray(data) ? data : [])
-  }
+  // Augmenter ce compteur relance le chargement de la liste
+  const [rafraichir, setRafraichir] = useState(0)
+  const chargerPatients = () => setRafraichir((n) => n + 1)
 
-  // Se relance au chargement ET à chaque changement de filtreSexe
+  // Se relance au chargement, à chaque changement de filtreSexe et après chaque modification
   useEffect(() => {
-    chargerPatients()
-  }, [filtreSexe])
+    let actif = true // évite de mettre à jour une page déjà quittée
+    const url = filtreSexe ? `${API_URL}?Sexe=${encodeURIComponent(filtreSexe)}` : API_URL
+    appelerApi(url).then((res) => {
+      if (!actif) return
+      setPatients(Array.isArray(res.data) ? res.data : [])
+      if (!res.ok) setErreur(res.data.error || 'Erreur de chargement')
+    })
+    return () => {
+      actif = false
+    }
+  }, [filtreSexe, rafraichir])
 
   function reinitialiserForm() {
     setIdEnEdition(null)
@@ -71,18 +78,18 @@ function Patients({ utilisateur }) {
       Tel,
       Adresse,
       Email,
-      Date_enregistrement: Date_enregistrement || new Date().toISOString().slice(0, 10)
+      Date_enregistrement: Date_enregistrement || dateDuJour()
     }
 
     const url = idEnEdition ? `${API_URL}/${idEnEdition}` : API_URL
     const method = idEnEdition ? 'PUT' : 'POST'
 
-    const res = await fetch(url, {
+    const res = await appelerApi(url, {
       method,
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)
     })
-    const data = await res.json()
+    const data = res.data
 
     if (!res.ok) {
       setErreur(data.error || 'Erreur lors de la sauvegarde')
@@ -99,12 +106,14 @@ function Patients({ utilisateur }) {
     setMessage('')
     setErreur('')
 
-    const res = await fetch(`${API_URL}/${id}`, { method: 'DELETE' })
-    const data = await res.json()
+    const res = await appelerApi(`${API_URL}/${id}`, { method: 'DELETE' })
+    const data = res.data
 
     if (!res.ok) {
       setErreur(
-        'Impossible de supprimer : ce patient possède probablement des consultations liées.'
+        res.status === 409
+          ? 'Impossible de supprimer : ce patient possède des consultations liées.'
+          : res.data.error || 'Erreur lors de la suppression'
       )
       return
     }

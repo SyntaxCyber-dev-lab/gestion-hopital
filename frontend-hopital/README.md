@@ -1,16 +1,33 @@
-# React + Vite
+# Interface React — Gestion Hôpital
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Interface web (React 19, Vite, React Router) qui utilise l'API `api-gestion-hopital`.
 
-Currently, two official plugins are available:
+## Démarrer
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+```cmd
+npm install
+npm run dev
+```
 
-## React Compiler
+Ouvrez ensuite http://localhost:5173. L'API doit déjà tourner sur http://localhost:3000.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Configuration
 
-## Expanding the ESLint configuration
+L'adresse de l'API est définie dans `src/config.js` (par défaut `http://localhost:3000/api`).
+Pour la changer sans toucher au code, copiez `.env.example` en `.env` et modifiez `VITE_API_URL`.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Pages et rôles
+
+| Page | Administrateur | Medecin | Secretaire |
+| :--- | :---: | :---: | :---: |
+| Patients | gestion | lecture | gestion |
+| Consultations | ✔ | ✔ | ✔ |
+| Prescriptions | ✔ | ✔ | — |
+| Utilisateurs | ✔ | — | — |
+
+> Ces restrictions ne s'appliquent que dans l'interface. L'API ne les vérifie pas encore (voir `CHANGEMENTS.md`).
+
+## Autres commandes
+
+- `npm run lint` : vérifie la qualité du code (0 erreur attendue)
+- `npm run build` : crée la version de production dans `dist/`

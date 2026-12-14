@@ -38,7 +38,7 @@ CREATE TABLE `consultation` (
   `Taille_cm` double DEFAULT NULL,
   `Diagnostique` text DEFAULT NULL,
   `Date_Consultation` date DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
 
@@ -55,7 +55,7 @@ CREATE TABLE `patient` (
   `Adresse` varchar(100) DEFAULT NULL,
   `Email` varchar(50) DEFAULT NULL,
   `Date_enregistrement` date DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
 
@@ -64,6 +64,7 @@ CREATE TABLE `patient` (
 --
 
 CREATE TABLE `prescription` (
+  `id_prescription` int(11) NOT NULL,
   `no_consultation` int(11) NOT NULL,
   `prescription` varchar(250) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
@@ -79,7 +80,7 @@ CREATE TABLE `utilisateur` (
   `nomUtilisateur` varchar(50) DEFAULT NULL,
   `motPasse` varchar(100) DEFAULT NULL,
   `role` varchar(25) DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Dumping data for table `utilisateur`
@@ -111,13 +112,15 @@ ALTER TABLE `patient`
 -- Indexes for table `prescription`
 --
 ALTER TABLE `prescription`
+  ADD PRIMARY KEY (`id_prescription`),
   ADD KEY `no_consultation` (`no_consultation`);
 
 --
 -- Indexes for table `utilisateur`
 --
 ALTER TABLE `utilisateur`
-  ADD PRIMARY KEY (`Id_Utilisateur`);
+  ADD PRIMARY KEY (`Id_Utilisateur`),
+  ADD UNIQUE KEY `nomUtilisateur` (`nomUtilisateur`);
 
 --
 -- AUTO_INCREMENT for dumped tables
@@ -134,6 +137,12 @@ ALTER TABLE `consultation`
 --
 ALTER TABLE `patient`
   MODIFY `Id_Patient` int(11) NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `prescription`
+--
+ALTER TABLE `prescription`
+  MODIFY `id_prescription` int(11) NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT for table `utilisateur`

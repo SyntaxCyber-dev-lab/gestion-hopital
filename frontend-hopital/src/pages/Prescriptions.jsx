@@ -1,7 +1,9 @@
 import { useState, useEffect } from 'react'
 import { Link, useParams } from 'react-router-dom'
 
-const API_URL = 'http://localhost:3000/api/prescriptions'
+import { API_BASE, appelerApi } from '../config'
+
+const API_URL = `${API_BASE}/prescriptions`
 
 function Prescriptions() {
   // Lit :noConsultation depuis l'URL /prescriptions/:noConsultation
@@ -19,23 +21,29 @@ function Prescriptions() {
   const [erreur, setErreur] = useState('')
 
   useEffect(() => {
-    fetch('http://localhost:3000/api/consultations')
-      .then((res) => res.json())
-      .then((data) => setConsultations(Array.isArray(data) ? data : []))
+    appelerApi(`${API_BASE}/consultations`).then((res) =>
+      setConsultations(Array.isArray(res.data) ? res.data : [])
+    )
   }, [])
 
-  async function chargerPrescriptions() {
-    const url = filtreConsultation
-      ? `${API_URL}?no_consultation=${filtreConsultation}`
-      : API_URL
-    const res = await fetch(url)
-    const data = await res.json()
-    setPrescriptions(Array.isArray(data) ? data : [])
-  }
+  // Augmenter ce compteur relance le chargement de la liste
+  const [rafraichir, setRafraichir] = useState(0)
+  const chargerPrescriptions = () => setRafraichir((n) => n + 1)
 
   useEffect(() => {
-    chargerPrescriptions()
-  }, [filtreConsultation])
+    let actif = true // évite de mettre à jour une page déjà quittée
+    const url = filtreConsultation
+      ? `${API_URL}?no_consultation=${encodeURIComponent(filtreConsultation)}`
+      : API_URL
+    appelerApi(url).then((res) => {
+      if (!actif) return
+      setPrescriptions(Array.isArray(res.data) ? res.data : [])
+      if (!res.ok) setErreur(res.data.error || 'Erreur de chargement')
+    })
+    return () => {
+      actif = false
+    }
+  }, [filtreConsultation, rafraichir])
 
   function reinitialiserForm() {
     setAnciennePrescription(null)
@@ -68,12 +76,12 @@ function Prescriptions() {
           prescription
         }
 
-    const res = await fetch(API_URL, {
+    const res = await appelerApi(API_URL, {
       method: isEdit ? 'PUT' : 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body)
     })
-    const data = await res.json()
+    const data = res.data
 
     if (!res.ok) {
       setErreur(data.error || 'Erreur lors de la sauvegarde')
@@ -91,7 +99,7 @@ function Prescriptions() {
     setErreur('')
 
     // Particularité de cette API : DELETE prend un corps JSON !
-    const res = await fetch(API_URL, {
+    const res = await appelerApi(API_URL, {
       method: 'DELETE',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -99,7 +107,7 @@ function Prescriptions() {
         prescription: pr.prescription
       })
     })
-    const data = await res.json()
+    const data = res.data
 
     if (!res.ok) {
       setErreur(data.error || 'Erreur lors de la suppression')

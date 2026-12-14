@@ -8,6 +8,7 @@ Application complète de gestion hospitalière permettant de gérer les **Utilis
 - `api-gestion-hopital/api-gestion-hopital/` — Backend API REST en Node.js, Express et MySQL (`http://localhost:3000/api`).
 - `frontend-hopital/` — Frontend en React.js (Vite + React Router) (`http://localhost:5173`).
 - `Guide_Utilisation_API_Gestion_Hopital.docx` — Documentation complète des routes de l'API.
+- `CHANGEMENTS.md` — Liste des améliorations apportées et de ce qui a été vérifié.
 - `videos_formation/` — Série de 5 vidéos explicatives HD avec audio :
   1. `01_Introduction_et_Programme.mp4` — Accueil & annonce du programme
   2. `02_Decouvrir_ReactJS.mp4` — C'est quoi React.js, usages, avantages & inconvénients
@@ -31,7 +32,7 @@ Application complète de gestion hospitalière permettant de gérer les **Utilis
    ```cmd
    mysql -u root < gestion_hopital.sql
    ```
-3. Vérifiez `api-gestion-hopital/api-gestion-hopital/db.js` (`host: 'localhost'`, `user: 'root'`, `password: ''`, `database: 'gestion_hopital'`).
+3. Par défaut, l'API se connecte avec `host: 'localhost'`, `user: 'root'`, `password: ''`, `database: 'gestion_hopital'` (valeurs du guide). Pour les changer, copiez `api-gestion-hopital/api-gestion-hopital/.env.example` en `.env` et modifiez-le. Sans fichier `.env`, rien à faire.
 
 ### 2. Lancer le serveur API (Terminal 1)
 ```cmd
@@ -40,6 +41,16 @@ npm install
 npm start
 ```
 L'API écoute sur `http://localhost:3000/api`.
+
+Pendant le développement, `npm run dev` redémarre l'API à chaque modification d'un fichier.
+
+### Tests automatiques (facultatif)
+Avec MySQL et l'API démarrés, dans un autre terminal :
+```cmd
+cd api-gestion-hopital/api-gestion-hopital
+npm test
+```
+Les tests rejouent les exemples du guide, puis suppriment les données qu'ils ont créées.
 
 ### 3. Lancer l'interface React (Terminal 2)
 ```cmd
@@ -53,4 +64,11 @@ Ouvrez `http://localhost:5173` dans votre navigateur.
 
 - **Clés étrangères SQL** : impossible de supprimer un patient qui a des consultations, ou une consultation qui a des prescriptions — il faut supprimer les éléments liés d'abord.
 - **Tailles de champs SQL** : `patient.Sexe` (`varchar(8)` : `Masculin` ou `Féminin`), `consultation.Telephone` (`varchar(15)`), `prescription.prescription` (`varchar(250)`).
-- **Routes Prescriptions** : `PUT` et `DELETE` sur `/api/prescriptions` envoient un corps JSON (`no_consultation`, `prescription` / `ancienne_prescription`) avec `Content-Type: application/json`.
+- **Routes Prescriptions** : `PUT` et `DELETE` sur `/api/prescriptions` envoient un corps JSON (`no_consultation`, `prescription` / `ancienne_prescription`) avec `Content-Type: application/json`. Si une consultation a plusieurs prescriptions, `ancienne_prescription` est obligatoire pour en modifier une.
+- **Mises à jour partielles** : un `PUT` ne modifie que les champs envoyés ; les autres sont conservés.
+- **Codes HTTP** : en plus de ceux du guide (200, 201, 401, 404, 500), l'API renvoie `400` (donnée manquante ou invalide), `409` (suppression bloquée par des éléments liés, ou nom d'utilisateur déjà pris) et `503` (base de données arrêtée). Toutes les erreurs sont en JSON : `{ "error": "message" }`.
+
+## Limites connues (projet pédagogique)
+
+- Les mots de passe sont stockés **en clair** et l'API n'exige **aucun jeton** : n'importe qui atteignant le port 3000 peut appeler toutes les routes. Les rôles ne sont vérifiés que dans l'interface React.
+- Ce projet ne doit donc pas être utilisé tel quel avec de vraies données médicales. Voir `CHANGEMENTS.md`, section « Améliorations proposées pour une étape suivante ».
