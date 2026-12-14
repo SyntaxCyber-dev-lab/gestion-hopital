@@ -27,7 +27,14 @@ function App() {
   return (
     <BrowserRouter>
       <div className="App">
-        <h1 className="app-title">Gestion Hôpital</h1>
+        <header className="app-brand">
+          <img
+            src="/logo-hopital.svg"
+            alt="Logo Gestion Hôpital"
+            className="app-logo"
+          />
+          <h1 className="app-title">Gestion Hôpital</h1>
+        </header>
         <Routes>
           <Route path="/login" element={<Login onLogin={handleLogin} />} />
 
