@@ -14,5 +14,7 @@ Thumbs.db
 .env
 *.log
 
-# Livre PDF personnel (conservé en local uniquement)
+# Documents PDF personnels / privés (conservés en local uniquement)
 Livre_Complet_Gestion_Hopital_Debutant_a_Pro.pdf
+Guide_Complet_Profil_GitHub_Anime_SyntaxCyber.pdf
+Devoir_Gestion_Hopital_Groupe_7_ESIH_L3.pdf
